@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 interface PricingPlan {
 	name: string;
@@ -36,6 +37,7 @@ export function Pricing({
 	title = "Simple, Transparent Pricing",
 	description = "Choose the plan that works for you\nAll plans include access to our SurfSense AI workspace and community support.",
 }: PricingProps) {
+	const t = useTranslations("pricing");
 	const [isMonthly, setIsMonthly] = useState(false);
 	const isDesktop = useMediaQuery("(min-width: 768px)");
 	const switchRef = useRef<HTMLButtonElement>(null);
@@ -148,7 +150,7 @@ export function Pricing({
 							<div className="absolute top-0 right-0 bg-primary py-0.5 px-2 rounded-bl-xl rounded-tr-xl flex items-center">
 								<Star className="text-primary-foreground h-4 w-4 fill-current" />
 								<span className="text-primary-foreground ml-1 font-sans font-semibold">
-									Popular
+									{t("popular")}
 								</span>
 							</div>
 						)}
@@ -188,8 +190,8 @@ export function Pricing({
 									(isNaN(Number(plan.price))
 										? ""
 										: isMonthly
-											? "billed monthly"
-											: "billed annually")}
+											? t("billed_monthly")
+											: t("billed_annually"))}
 							</p>
 
 							<ul className="mt-5 gap-2 flex flex-col">

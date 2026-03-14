@@ -5,10 +5,11 @@ import { createContext, useContext, useEffect, useState } from "react";
 import enMessages from "../messages/en.json";
 import esMessages from "../messages/es.json";
 import hiMessages from "../messages/hi.json";
+import koMessages from "../messages/ko.json";
 import ptMessages from "../messages/pt.json";
 import zhMessages from "../messages/zh.json";
 
-type Locale = "en" | "es" | "pt" | "hi" | "zh";
+type Locale = "en" | "es" | "pt" | "hi" | "zh" | "ko";
 
 const messagesMap: Record<Locale, typeof enMessages> = {
 	en: enMessages,
@@ -16,6 +17,7 @@ const messagesMap: Record<Locale, typeof enMessages> = {
 	pt: ptMessages as typeof enMessages,
 	hi: hiMessages as typeof enMessages,
 	zh: zhMessages as typeof enMessages,
+	ko: koMessages as typeof enMessages,
 };
 
 interface LocaleContextType {
@@ -42,7 +44,7 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
 		setMounted(true);
 		if (typeof window !== "undefined") {
 			const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
-			if (stored && (["en", "es", "pt", "hi", "zh"] as const).includes(stored as Locale)) {
+			if (stored && (["en", "es", "pt", "hi", "zh", "ko"] as const).includes(stored as Locale)) {
 				setLocaleState(stored as Locale);
 			}
 		}

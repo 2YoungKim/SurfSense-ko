@@ -45,7 +45,9 @@ export function SidebarHeader({
 						)}
 					>
 						<span className="truncate text-base">
-							{searchSpace?.name ?? t("select_search_space")}
+							{searchSpace?.name === "My Search Space" 
+								? (t("my_search_space") || "My Search Space")
+								: (searchSpace?.name ?? t("select_search_space"))}
 						</span>
 						<ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" />
 					</Button>

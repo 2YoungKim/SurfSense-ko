@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import type React from "react";
+import { useTranslations } from "next-intl";
 
 interface Integration {
 	name: string;
@@ -155,6 +156,7 @@ function ScrollingColumn({
 }
 
 export default function ExternalIntegrations() {
+	const t = useTranslations("homepage");
 	return (
 		<section
 			className={[
@@ -179,9 +181,9 @@ export default function ExternalIntegrations() {
 			{/* Heading */}
 			<div className="text-center mb-12 md:mb-16 relative z-20 px-4">
 				<h3 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white leading-[1.1] tracking-tight">
-					Integrate with your
-					<br />
-					team&apos;s most important tools
+					{t.rich("integrations_subtitle", {
+						br: () => <br />,
+					})}
 				</h3>
 			</div>
 

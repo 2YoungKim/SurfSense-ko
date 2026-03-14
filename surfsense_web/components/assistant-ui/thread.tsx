@@ -28,6 +28,7 @@ import {
 import { useParams } from "next/navigation";
 import { type FC, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
 import {
 	agentToolsAtom,
 	disabledToolsAtom,
@@ -84,14 +85,7 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
 /** Placeholder texts that cycle in new chats when input is empty */
-const CYCLING_PLACEHOLDERS = [
-	"Ask SurfSense anything or @mention docs.",
-	"Generate a podcast from my vacation ideas in Notion.",
-	"Sum up last week's meeting notes from Drive in a bulleted list.",
-	"Give me a brief overview of the most urgent tickets in Jira and Linear.",
-	"Briefly, what are today's top ten important emails and calendar events?",
-	"Check if this week's Slack messages reference any GitHub issues.",
-];
+const CYCLING_PLACEHOLDERS_LENGTH = 6;
 
 interface ThreadProps {
 	messageThinkingSteps?: Map<string, ThinkingStep[]>;
@@ -159,7 +153,7 @@ const ThreadScrollToBottom: FC = () => {
 	);
 };
 
-const getTimeBasedGreeting = (user?: { display_name?: string | null; email?: string }): string => {
+const getTimeBasedGreeting = (t: (key: string) => string, user?: { display_name?: string | null; email?: string }): string => {
 	const hour = new Date().getHours();
 
 	// Extract first name: prefer display_name, fall back to email extraction
@@ -178,15 +172,15 @@ const getTimeBasedGreeting = (user?: { display_name?: string | null; email?: str
 	}
 
 	// Array of greeting variations for each time period
-	const morningGreetings = ["Good morning", "Fresh start today", "Morning", "Hey there"];
+	const morningGreetings = [t("greetings.morning.0"), t("greetings.morning.1"), t("greetings.morning.2"), t("greetings.morning.3")];
 
-	const afternoonGreetings = ["Good afternoon", "Afternoon", "Hey there", "Hi there"];
+	const afternoonGreetings = [t("greetings.afternoon.0"), t("greetings.afternoon.1"), t("greetings.afternoon.2"), t("greetings.afternoon.3")];
 
-	const eveningGreetings = ["Good evening", "Evening", "Hey there", "Hi there"];
+	const eveningGreetings = [t("greetings.evening.0"), t("greetings.evening.1"), t("greetings.evening.2"), t("greetings.evening.3")];
 
-	const nightGreetings = ["Good night", "Evening", "Hey there", "Winding down"];
+	const nightGreetings = [t("greetings.night.0"), t("greetings.night.1"), t("greetings.night.2"), t("greetings.night.3")];
 
-	const lateNightGreetings = ["Still up", "Night owl mode", "Up past bedtime", "Hi there"];
+	const lateNightGreetings = [t("greetings.late_night.0"), t("greetings.late_night.1"), t("greetings.late_night.2"), t("greetings.late_night.3")];
 
 	// Select a random greeting based on time
 	let greeting: string;
@@ -213,10 +207,11 @@ const getTimeBasedGreeting = (user?: { display_name?: string | null; email?: str
 };
 
 const ThreadWelcome: FC = () => {
+	const t = useTranslations("chat");
 	const { data: user } = useAtomValue(currentUserAtom);
 
 	// Memoize greeting so it doesn't change on re-renders (only on user change)
-	const greeting = useMemo(() => getTimeBasedGreeting(user), [user]);
+	const greeting = useMemo(() => getTimeBasedGreeting(t, user), [t, user]);
 
 	return (
 		<div className="aui-thread-welcome-root mx-auto flex w-full max-w-(--thread-max-width) grow flex-col items-center px-4 relative">
@@ -243,6 +238,7 @@ const BANNER_CONNECTORS = [
 const BANNER_DISMISSED_KEY = "surfsense-connect-tools-banner-dismissed";
 
 const ConnectToolsBanner: FC = () => {
+	const t = useTranslations("chat");
 	const { data: connectors } = useAtomValue(connectorsAtom);
 	const setConnectorDialogOpen = useSetAtom(connectorDialogOpenAtom);
 	const [dismissed, setDismissed] = useState(() => {
@@ -268,7 +264,7 @@ const ConnectToolsBanner: FC = () => {
 				onClick={() => setConnectorDialogOpen(true)}
 			>
 				<Unplug className="size-4 text-muted-foreground/70 shrink-0" />
-				<span className="text-[13px] text-muted-foreground/80 flex-1">Connect your tools</span>
+				<span className="text-[13px] text-muted-foreground/80 flex-1">{t("connect_your_tools")}</span>
 				<AvatarGroup className="shrink-0">
 					{BANNER_CONNECTORS.map(({ type, label }, i) => (
 						<Avatar key={type} className="size-6" style={{ zIndex: BANNER_CONNECTORS.length - i }}>
@@ -299,6 +295,7 @@ const ConnectToolsBanner: FC = () => {
 };
 
 const Composer: FC = () => {
+	const t = useTranslations("chat");
 	// Document mention state (atoms persist across component remounts)
 	const [mentionedDocuments, setMentionedDocuments] = useAtom(mentionedDocumentsAtom);
 	const setSidebarDocs = useSetAtom(sidebarSelectedDocumentsAtom);
@@ -327,7 +324,7 @@ const Composer: FC = () => {
 		}
 
 		const intervalId = setInterval(() => {
-			setPlaceholderIndex((prev) => (prev + 1) % CYCLING_PLACEHOLDERS.length);
+			setPlaceholderIndex((prev) => (prev + 1) % CYCLING_PLACEHOLDERS_LENGTH);
 		}, 6000);
 
 		return () => clearInterval(intervalId);
@@ -335,8 +332,8 @@ const Composer: FC = () => {
 
 	// Compute current placeholder - only cycle in new chats
 	const currentPlaceholder = isThreadEmpty
-		? CYCLING_PLACEHOLDERS[placeholderIndex]
-		: CYCLING_PLACEHOLDERS[0];
+		? t(`placeholders.${placeholderIndex}`)
+		: t("placeholders.0");
 
 	// Live collaboration state
 	const { data: currentUser } = useAtomValue(currentUserAtom);
@@ -558,6 +555,7 @@ interface ComposerActionProps {
 }
 
 const ComposerAction: FC<ComposerActionProps> = ({ isBlockedByOtherUser = false }) => {
+	const t = useTranslations("chat");
 	const mentionedDocuments = useAtomValue(mentionedDocumentsAtom);
 	const sidebarDocs = useAtomValue(sidebarSelectedDocumentsAtom);
 	const setDocumentsSidebarOpen = useSetAtom(documentsSidebarOpenAtom);
@@ -629,9 +627,9 @@ const ComposerAction: FC<ComposerActionProps> = ({ isBlockedByOtherUser = false 
 						onOpenAutoFocus={(e) => e.preventDefault()}
 					>
 						<div className="flex items-center justify-between px-2.5 py-2 sm:px-3 sm:py-2.5 border-b">
-							<span className="text-xs sm:text-sm font-medium">Agent Tools</span>
+							<span className="text-xs sm:text-sm font-medium">{t("agent_tools")}</span>
 							<span className="text-[10px] sm:text-xs text-muted-foreground">
-								{enabledCount}/{agentTools?.length ?? 0} enabled
+								{enabledCount}/{agentTools?.length ?? 0} {t("enabled")}
 							</span>
 						</div>
 						<div
@@ -670,7 +668,7 @@ const ComposerAction: FC<ComposerActionProps> = ({ isBlockedByOtherUser = false 
 							})}
 							{!agentTools?.length && (
 								<div className="px-3 py-4 text-center text-xs text-muted-foreground">
-									Loading tools...
+									{t("loading_tools")}
 								</div>
 							)}
 						</div>
@@ -678,12 +676,12 @@ const ComposerAction: FC<ComposerActionProps> = ({ isBlockedByOtherUser = false 
 				</Popover>
 				{!isDesktop && (
 					<TooltipIconButton
-						tooltip="Manage connectors"
+						tooltip={t("manage_connectors")}
 						side="bottom"
 						variant="ghost"
 						size="icon"
 						className="size-[34px] rounded-full p-1 font-semibold text-xs hover:bg-muted-foreground/15 dark:border-muted-foreground/15 dark:hover:bg-muted-foreground/30"
-						aria-label="Manage connectors"
+						aria-label={t("manage_connectors")}
 						onClick={() => setConnectorDialogOpen(true)}
 					>
 						<Unplug className="size-4" />
@@ -695,7 +693,7 @@ const ComposerAction: FC<ComposerActionProps> = ({ isBlockedByOtherUser = false 
 						onClick={() => setDocumentsSidebarOpen(true)}
 						className="rounded-full border border-border/60 bg-accent/50 px-2.5 py-1 text-xs font-medium text-foreground/80 transition-colors hover:bg-accent"
 					>
-						{sidebarDocs.length} {sidebarDocs.length === 1 ? "source" : "sources"} selected
+						{t("sources_selected", { count: sidebarDocs.length })}
 					</button>
 				)}
 			</div>
@@ -703,7 +701,7 @@ const ComposerAction: FC<ComposerActionProps> = ({ isBlockedByOtherUser = false 
 			{!hasModelConfigured && (
 				<div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 text-xs">
 					<AlertCircle className="size-3" />
-					<span>Select a model</span>
+					<span>{t("select_a_model")}</span>
 				</div>
 			)}
 
@@ -713,12 +711,12 @@ const ComposerAction: FC<ComposerActionProps> = ({ isBlockedByOtherUser = false 
 						<TooltipIconButton
 							tooltip={
 								isBlockedByOtherUser
-									? "Wait for AI to finish responding"
+									? t("wait_ai_response")
 									: !hasModelConfigured
-										? "Please select a model from the header to start chatting"
+										? t("please_select_model")
 										: isComposerEmpty
-											? "Enter a message to send"
-											: "Send message"
+											? t("enter_message")
+											: t("send_message")
 							}
 							side="bottom"
 							type="submit"

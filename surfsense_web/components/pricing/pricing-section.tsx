@@ -1,69 +1,72 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Pricing } from "@/components/pricing";
 
-const demoPlans = [
-	{
-		name: "FREE",
-		price: "0",
-		yearlyPrice: "0",
-		period: "",
-		billingText: "",
-		features: [
-			"Self Hostable",
-			"Upload and chat with 300+ pages of content",
-			"Includes access to ChatGPT text and audio models",
-			"Realtime Collaborative Group Chats with teammates",
-			"Community support on Discord",
-		],
-		description: "",
-		buttonText: "Get Started",
-		href: "/login",
-		isPopular: false,
-	},
-	{
-		name: "PRO",
-		price: "0",
-		yearlyPrice: "0",
-		period: "",
-		billingText: "Free during beta",
-		features: [
-			"Everything in Free",
-			"Includes 6000+ pages of content",
-			"Access to more models and providers",
-			"Priority support on Discord",
-		],
-		description: "",
-		buttonText: "Get Started",
-		href: "/login",
-		isPopular: true,
-	},
-	{
-		name: "ENTERPRISE",
-		price: "Contact Us",
-		yearlyPrice: "Contact Us",
-		period: "",
-		billingText: "",
-		features: [
-			"Everything in Pro",
-			"On-prem or VPC deployment",
-			"Audit logs and compliance",
-			"SSO, OIDC & SAML",
-			"White-glove setup and deployment",
-			"Monthly managed updates and maintenance",
-			"SLA commitments",
-			"Dedicated support",
-		],
-		description: "Customized setup for large organizations",
-		buttonText: "Contact Sales",
-		href: "/contact",
-		isPopular: false,
-	},
-];
-
 function PricingBasic() {
+	const t = useTranslations("pricing");
+
+	const demoPlans = [
+		{
+			name: t("plan_free_name"),
+			price: "0",
+			yearlyPrice: "0",
+			period: "",
+			billingText: "",
+			features: [
+				t("plan_free_feature_1"),
+				t("plan_free_feature_2"),
+				t("plan_free_feature_3"),
+				t("plan_free_feature_4"),
+				t("plan_free_feature_5"),
+			],
+			description: "",
+			buttonText: t("get_started"),
+			href: "/login",
+			isPopular: false,
+		},
+		{
+			name: t("plan_pro_name_new"),
+			price: "0",
+			yearlyPrice: "0",
+			period: "",
+			billingText: t("free_during_beta"),
+			features: [
+				t("plan_pro_feature_1_new"),
+				t("plan_pro_feature_2_new"),
+				t("plan_pro_feature_3_new"),
+				t("plan_pro_feature_4_new"),
+			],
+			description: "",
+			buttonText: t("get_started"),
+			href: "/login",
+			isPopular: true,
+		},
+		{
+			name: t("plan_enterprise_name_new"),
+			price: t("plan_enterprise_price_new"),
+			yearlyPrice: t("plan_enterprise_price_new"),
+			period: "",
+			billingText: "",
+			features: [
+				t("plan_enterprise_feature_1_new"),
+				t("plan_enterprise_feature_2_new"),
+				t("plan_enterprise_feature_3_new"),
+				t("plan_enterprise_feature_4_new"),
+				t("plan_enterprise_feature_5_new"),
+				t("plan_enterprise_feature_6_new"),
+				t("plan_enterprise_feature_7_new"),
+				t("plan_enterprise_feature_8_new"),
+			],
+			description: t("plan_enterprise_desc_new"),
+			buttonText: t("contact_sales"),
+			href: "/contact",
+			isPopular: false,
+		},
+	];
+
 	return (
-		<Pricing plans={demoPlans} title="SurfSense Pricing" description="Choose what works for you" />
+		<Pricing plans={demoPlans} title={t("title")} description={t("subtitle")} />
 	);
 }
 

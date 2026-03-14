@@ -264,7 +264,7 @@ function RowContextMenu({
 						disabled={isEditDisabled}
 					>
 						<PenLine className="h-4 w-4" />
-						Edit
+						{t("edit")}
 					</ContextMenuItem>
 				)}
 				{shouldShowDelete && (
@@ -275,7 +275,7 @@ function RowContextMenu({
 							disabled={isDeleteDisabled}
 						>
 							<Trash2 className="h-4 w-4" />
-							Delete
+							{t("delete")}
 						</ContextMenuItem>
 					</>
 				)}
@@ -449,22 +449,22 @@ export function DocumentsTableShell({
 		setIsDeleting(true);
 		try {
 			const ok = await deleteDocument(deleteDoc.id);
-			if (!ok) toast.error("Failed to delete document");
+			if (!ok) toast.error(t("delete_fail"));
 		} catch (error: unknown) {
 			console.error("Error deleting document:", error);
 			const status =
 				(error as { response?: { status?: number } })?.response?.status ??
 				(error as { status?: number })?.status;
 			if (status === 409) {
-				toast.error("Document is now being processed. Please try again later.");
+				toast.error(t("delete_processing"));
 			} else {
-				toast.error("Failed to delete document");
+				toast.error(t("delete_fail"));
 			}
 		} finally {
 			setIsDeleting(false);
 			setDeleteDoc(null);
 		}
-	}, [deleteDoc, deleteDocument]);
+	}, [deleteDoc, deleteDocument, t]);
 
 	const sorted = React.useMemo(
 		() => sortDocuments(documents, sortKey, sortDesc),
@@ -526,10 +526,10 @@ export function DocumentsTableShell({
 			if (bulkDeleteDocuments) {
 				const { success, failed } = await bulkDeleteDocuments(deletableSelectedIds);
 				if (success > 0) {
-					toast.success(`Deleted ${success} document${success !== 1 ? "s" : ""}`);
+					toast.success(t("delete_success_plural", { count: success }));
 				}
 				if (failed > 0) {
-					toast.error(`Failed to delete ${failed} document${failed !== 1 ? "s" : ""}`);
+					toast.error(t("delete_fail_plural", { count: failed }));
 				}
 			} else {
 				const results = await Promise.allSettled(
@@ -540,18 +540,18 @@ export function DocumentsTableShell({
 				).length;
 				const failCount = deletableSelectedIds.length - successCount;
 				if (successCount > 0) {
-					toast.success(`Deleted ${successCount} document${successCount !== 1 ? "s" : ""}`);
+					toast.success(t("delete_success_plural", { count: successCount }));
 				}
 				if (failCount > 0) {
-					toast.error(`Failed to delete ${failCount} document${failCount !== 1 ? "s" : ""}`);
+					toast.error(t("delete_fail_plural", { count: failCount }));
 				}
 			}
 		} catch {
-			toast.error("Failed to delete documents");
+			toast.error(t("delete_fail_general"));
 		}
 		setIsBulkDeleting(false);
 		setBulkDeleteConfirmOpen(false);
-	}, [deletableSelectedIds, bulkDeleteDocuments, deleteDocument]);
+	}, [deletableSelectedIds, bulkDeleteDocuments, deleteDocument, t]);
 
 	return (
 		<div className="bg-sidebar overflow-hidden select-none border-t border-border/50 flex-1 flex flex-col min-h-0">
@@ -598,10 +598,10 @@ export function DocumentsTableShell({
 												<Trash2 size={14} />
 											</button>
 										</TooltipTrigger>
-										<TooltipContent>Delete {deletableSelectedIds.length} selected</TooltipContent>
+										<TooltipContent>{t("delete_selected", { count: deletableSelectedIds.length })}</TooltipContent>
 									</Tooltip>
 								) : (
-									<span className="text-xs font-medium text-muted-foreground">Status</span>
+									<span className="text-xs font-medium text-muted-foreground">{t("status")}</span>
 								)}
 							</TableHead>
 						</TableRow>
@@ -649,10 +649,10 @@ export function DocumentsTableShell({
 								<SearchX className="h-8 w-8 text-muted-foreground" />
 								<div className="space-y-1">
 									<h3 className="text-sm font-medium text-muted-foreground">
-										No matching documents
+										{t("no_matching")}
 									</h3>
 									<p className="text-xs text-muted-foreground/70">
-										Try a different search term or adjust your filters.
+										{t("try_different_search")}
 									</p>
 								</div>
 							</div>
@@ -664,11 +664,11 @@ export function DocumentsTableShell({
 								<div className="space-y-1.5">
 									<h3 className="text-lg font-semibold">{t("no_documents")}</h3>
 									<p className="text-sm text-muted-foreground">
-										Get started by uploading your first document.
+										{t("get_started")}
 									</p>
 								</div>
 								<Button onClick={openDialog} className="mt-2">
-									Upload Documents
+									{t("upload_documents")}
 								</Button>
 							</div>
 						)}
@@ -786,9 +786,9 @@ export function DocumentsTableShell({
 						<div className="flex flex-col items-center gap-3 max-w-md px-4 text-center">
 							<SearchX className="h-8 w-8 text-muted-foreground" />
 							<div className="space-y-1">
-								<h3 className="text-sm font-medium text-muted-foreground">No matching documents</h3>
+								<h3 className="text-sm font-medium text-muted-foreground">{t("no_matching")}</h3>
 								<p className="text-xs text-muted-foreground/70">
-									Try a different search term or adjust your filters.
+									{t("try_different_search")}
 								</p>
 							</div>
 						</div>
@@ -800,11 +800,11 @@ export function DocumentsTableShell({
 							<div className="space-y-1.5">
 								<h3 className="text-lg font-semibold">{t("no_documents")}</h3>
 								<p className="text-sm text-muted-foreground">
-									Get started by uploading your first document.
+									{t("get_started")}
 								</p>
 							</div>
 							<Button onClick={openDialog} className="mt-2">
-								Upload Documents
+								{t("upload_documents")}
 							</Button>
 						</div>
 					)}
@@ -817,7 +817,7 @@ export function DocumentsTableShell({
 					{hasDeletableSelection && (
 						<div className="flex items-center justify-between px-3 py-2 bg-muted/50 border-b border-border/50 sticky top-0 z-10">
 							<span className="text-xs text-muted-foreground">
-								{deletableSelectedIds.length} deletable selected
+								{t("deletable_selected", { count: deletableSelectedIds.length })}
 							</span>
 							<Button
 								variant="destructive"
@@ -826,7 +826,7 @@ export function DocumentsTableShell({
 								onClick={() => setBulkDeleteConfirmOpen(true)}
 							>
 								<Trash2 size={12} className="mr-1" />
-								Delete
+								{t("delete")}
 							</Button>
 						</div>
 					)}
@@ -944,14 +944,13 @@ export function DocumentsTableShell({
 			<AlertDialog open={!!deleteDoc} onOpenChange={(open) => !open && setDeleteDoc(null)}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>Delete document?</AlertDialogTitle>
+						<AlertDialogTitle>{t("delete_doc_title")}</AlertDialogTitle>
 						<AlertDialogDescription>
-							This action cannot be undone. This will permanently delete this document from your
-							search space.
+							{t("delete_doc_desc")}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
 						<AlertDialogAction
 							onClick={(e) => {
 								e.preventDefault();
@@ -960,7 +959,7 @@ export function DocumentsTableShell({
 							disabled={isDeleting}
 							className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
 						>
-							{isDeleting ? "Deleting" : "Delete"}
+							{isDeleting ? t("deleting") : t("delete")}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>
@@ -974,11 +973,11 @@ export function DocumentsTableShell({
 						<DrawerTitle className="break-words text-base">{mobileActionDoc?.title}</DrawerTitle>
 						<div className="space-y-0.5 text-xs mt-1">
 							<p>
-								<span className="text-muted-foreground">Owner:</span>{" "}
+								<span className="text-muted-foreground">{t("owner")}</span>{" "}
 								{mobileActionDoc?.created_by_name || mobileActionDoc?.created_by_email || "—"}
 							</p>
 							<p>
-								<span className="text-muted-foreground">Created:</span>{" "}
+								<span className="text-muted-foreground">{t("created")}</span>{" "}
 								{mobileActionDoc ? formatAbsoluteDate(mobileActionDoc.created_at) : ""}
 							</p>
 						</div>
@@ -993,7 +992,7 @@ export function DocumentsTableShell({
 							}}
 						>
 							<Eye className="h-4 w-4" />
-							Preview
+							{t("preview")}
 						</Button>
 						{mobileActionDoc &&
 							EDITABLE_DOCUMENT_TYPES.includes(
@@ -1017,7 +1016,7 @@ export function DocumentsTableShell({
 									}}
 								>
 									<PenLine className="h-4 w-4" />
-									Edit
+									{t("edit")}
 								</Button>
 							)}
 						{mobileActionDoc &&
@@ -1039,7 +1038,7 @@ export function DocumentsTableShell({
 									}}
 								>
 									<Trash2 className="h-4 w-4" />
-									Delete
+									{t("delete")}
 								</Button>
 							)}
 					</div>

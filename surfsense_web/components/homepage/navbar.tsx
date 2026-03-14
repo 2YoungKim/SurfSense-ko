@@ -8,15 +8,17 @@ import { NavbarGitHubStars } from "@/components/homepage/github-stars-badge";
 import { Logo } from "@/components/Logo";
 import { ThemeTogglerComponent } from "@/components/theme/theme-toggle";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 export const Navbar = () => {
 	const [isScrolled, setIsScrolled] = useState(false);
+	const t = useTranslations("navigation");
 
 	const navItems = [
-		{ name: "Pricing", link: "/pricing" },
-		{ name: "Changelog", link: "/changelog" },
-		{ name: "Docs", link: "/docs" },
-		{ name: "Contact\u00A0Us", link: "/contact" },
+		{ name: t("pricing"), link: "/pricing" },
+		{ name: t("changelog"), link: "/changelog" },
+		{ name: t("docs"), link: "/docs" },
+		{ name: t("contact_us"), link: "/contact" },
 	];
 
 	useEffect(() => {

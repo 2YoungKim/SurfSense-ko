@@ -8,6 +8,7 @@ import { HeroCarousel } from "@/components/ui/hero-carousel";
 import { AUTH_TYPE, BACKEND_URL } from "@/lib/env-config";
 import { trackLoginAttempt } from "@/lib/posthog/events";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 // Official Google "G" logo with brand colors
 const GoogleLogo = ({ className }: { className?: string }) => (
@@ -47,6 +48,7 @@ export function HeroSection() {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const parentRef = useRef<HTMLDivElement>(null);
 	const isDesktop = useIsDesktop();
+	const t = useTranslations("homepage");
 
 	return (
 		<div
@@ -98,13 +100,12 @@ export function HeroSection() {
 			<h2 className="relative z-50 mx-auto mb-4 mt-8 max-w-4xl text-balance text-center text-3xl font-semibold tracking-tight text-gray-700 md:text-7xl dark:text-neutral-300">
 				<div className="relative mx-auto inline-block w-max filter-[drop-shadow(0px_1px_3px_rgba(27,37,80,0.14))]">
 					<div className="text-black [text-shadow:0_0_rgba(0,0,0,0.1)] dark:text-white">
-						<Balancer>NotebookLM for Teams</Balancer>
+						<Balancer>{t("hero_title")}</Balancer>
 					</div>
 				</div>
 			</h2>
 			<p className="relative z-50 mx-auto mt-4 max-w-lg px-6 text-center text-sm leading-relaxed text-gray-600 sm:text-base sm:leading-relaxed md:max-w-xl md:text-lg md:leading-relaxed dark:text-gray-200">
-				Connect any LLM to your internal knowledge sources and chat with it in real time alongside
-				your team.
+				{t("hero_description")}
 			</p>
 			<div className="mb-6 mt-6 flex w-full flex-col items-center justify-center gap-4 px-8 sm:flex-row md:mb-10">
 				<GetStartedButton />
@@ -119,6 +120,7 @@ export function HeroSection() {
 
 function GetStartedButton() {
 	const isGoogleAuth = AUTH_TYPE === "GOOGLE";
+	const t = useTranslations("homepage");
 
 	const handleGoogleLogin = () => {
 		trackLoginAttempt("google");
@@ -159,7 +161,7 @@ function GetStartedButton() {
 				>
 					<GoogleLogo className="h-5 w-5" />
 				</motion.div>
-				<span className="relative">Continue with Google</span>
+				<span className="relative">{t("continue_with_google")}</span>
 			</motion.button>
 		);
 	}
@@ -170,7 +172,7 @@ function GetStartedButton() {
 				href="/login"
 				className="group relative z-20 flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-black px-6 py-2.5 text-sm font-semibold text-white shadow-lg transition-shadow duration-300 hover:shadow-xl sm:w-56 dark:bg-white dark:text-black"
 			>
-				Get Started
+				{t("get_started")}
 			</Link>
 		</motion.div>
 	);

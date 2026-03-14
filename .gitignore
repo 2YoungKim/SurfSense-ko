@@ -1,8 +1,11 @@
 .flashrank_cache*
 ./surfsense_backend/podcasts/
 .env
+.envrc
 node_modules/
 .ruff_cache/
 .venv
 .pnpm-store
 .DS_Store
+.mcp.json
+.deepwiki/
